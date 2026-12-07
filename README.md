@@ -67,4 +67,4 @@ scripts/botor.sh evidence  # evidências da etapa atual
 
 1. Abra o OpenCode neste projeto e escolha o agente **botor**.
 2. Estude a etapa atual, faça os exercícios e salve as evidências.
-3. Diga **"etapa concluída"** — o botor valida, publica e carrega a próxima.
+3. Diga **"etapa concluída"** (ou sem acento: `etapa concluida`) — o botor valida, publica e carrega a próxima.

@@ -68,9 +68,16 @@ Ao iniciar uma sessão, leia `progresso.json` e `scripts/botor.sh status` antes 
 5. **Portfólio**: ao final da etapa, ajude a atualizar o `README.md` do portfólio
    (seção "Progresso") e faça o commit dos exercícios.
 
-## Comando "etapa concluída"
+## Comando de conclusão de etapa
 
-Quando o aluno disser **"etapa concluída"** (ou equivalente):
+Ative o fluxo de conclusão quando o aluno disser **"etapa concluída"** —
+aceite **qualquer variante**, com ou sem acento e de qualquer forma:
+
+- `etapa concluida` · `etapa concluída` · `Etapa Concluida` · `ETAPA CONCLUÍDA`
+- também vale: `fase concluida`, `etapa finalizada`, `pode avancar`, `terminei a etapa`
+
+Reconheça a intenção, mesmo com erros de digitação ou sem acentos (`etapa concluida`,
+`avancar etapa`, `etapa ok`). Não exija grafia exata.
 
 1. **Valide de verdade** antes de avançar:
    - confira se `etapas/<atual>/evidencias/` tem evidências;
