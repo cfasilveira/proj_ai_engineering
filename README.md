@@ -12,8 +12,15 @@ Portfólio público dos exercícios e evidências do curso
 
 - carrega **apenas a etapa atual** do curso (sparse checkout) e descarta a anterior;
 - ensina lição a lição, corrige exercícios e faz quizzes;
-- ao ouvir **"etapa concluída"**, valida (evidências + quiz), descarta a etapa atual,
+- ao ouvir **"etapa concluída"** (ou sem acento), valida (evidências + quiz), descarta a etapa atual,
   baixa a próxima, commita e publica aqui.
+
+### Comandos do aluno
+
+| Comando | O que o botor faz |
+|---------|--------------------|
+| **`inicie o tutor`** (ou `continuar`, `retomar`) | Retomada proativa: mostra a etapa e a lição onde você parou e **começa a lição na hora** |
+| **`etapa concluida`** (ou com acento) | Valida evidências + quiz, descarta a etapa atual, baixa a próxima e publica |
 
 Comandos do gerenciador de etapas:
 
