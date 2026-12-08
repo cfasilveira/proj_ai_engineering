@@ -1,0 +1,189 @@
+================================================================================
+RESUMO DO PROJETO — ai_engineering / botor
+Atualizado em: 2026-12-07 (para retomar amanhã)
+================================================================================
+
+OBJETIVO GERAL
+--------------
+Criar um tutor (botor) para o curso GitHub
+https://github.com/rohitg00/ai-engineering-from-scratch
+(20 etapas/phases, 542 lições, MIT), com progressão em etapas modulares:
+ao dizer "etapa concluida" (com ou sem acento), a etapa atual é descartada
+do disco e a próxima é baixada automaticamente. Os exercícios ficam em um
+repositório PÚBLICO: https://github.com/cfasilveira/proj_ai_engineering
+
+
+O QUE JÁ FOI FEITO (tudo commitado e publicado)
+-----------------------------------------------
+1. AMBIENTE
+   - gh CLI v2.106.1 instalado em ~/.local/bin (sem login; push funciona
+     pelas credenciais git já existentes na máquina).
+   - Repositório local = portfólio público (git init, branch main, remote
+     origin https://github.com/cfasilveira/proj_ai_engineering.git).
+
+2. AGENT botor — .opencode/agents/botor.md (mode: all, pt-BR)
+   - Regra nº 1: SEMPRE responder em pt-BR (corrigido após responder em
+     espanhol; reforçado por AGENTS.md na raiz, que o OpenCode injeta em
+     TODOS os agentes).
+   - Comandos reconhecidos:
+       * "inicie o tutor" / "iniciar tutor" / "continuar" / "retomar"
+         -> retomada proativa: lê progresso.json, mostra etapa e lição
+            atual e COMEÇA a lição na hora, sem perguntar nada.
+       * "etapa concluida" / "etapa concluída" (aceita sem acento, caixa
+         alta e variantes) -> valida evidências + mini-quiz, roda
+         scripts/botor.sh advance, commita e publica.
+   - Permissões: leitura livre; edit negado em .curso/; git push pede
+     confirmação; rm -rf pede confirmação.
+
+3. GERENCIADOR DE ETAPAS — scripts/botor.sh
+   - init     : clona o curso (git clone --filter=blob:none --sparse
+                --depth 1) em .curso/ e carrega a etapa atual.
+   - status   : mostra etapa, concluídas e data.
+   - list     : lista as 20 etapas (▶ atual, ✔ concluída).
+   - load <n> : carrega a etapa n via sparse-checkout (descarta as outras).
+   - advance  : RECUSA se não houver evidências; senão registra conclusão
+                no progresso.json e carrega a próxima etapa.
+   - evidence : lista evidências da etapa.
+   - MAPEAMENTO (corrigido): etapa 1..20 -> phases 00..19
+       etapa 1 = 00-setup-and-tooling ... etapa 20 = 19-capstone-projects
+   - TESTADO: sem evidência recusa; com evidência descarta a phase antiga
+     e baixa a próxima (só 1 phase fica em disco).
+
+4. PROGRESSO — progresso.json
+   - Campos: curso, etapa_atual, etapa_atual_dir, licao_atual (vazio),
+     concluidas [], atualizado_em.
+   - Estado atual: etapa 1 = 00-setup-and-tooling; 0 concluídas;
+     licao_atual = "".
+
+5. PORTFÓLIO — README.md
+   - Trilha das 20 etapas com status, tabela de comandos do aluno,
+     estrutura de pastas e como usar.
+
+6. LIÇÃO 1 CONCLUÍDA NA METADE (Dev Environment)
+   - Evidência salva: etapas/00-setup-and-tooling/evidencias/
+     dev-environment-check.md (comando, cwd, exit 0, output 2/2 PASS).
+   - Estrutura da lição: docs/en.md + code/{verify.py, verify.ts,
+     main.rs} + quiz.json (6 questões) + outputs/prompt-env-check.md.
+   - Verificação: python3 .curso/phases/00-setup-and-tooling/
+     01-dev-environment/code/verify.py --route beginner -> 2/2 PASS
+     (Python 3.12.3, Git 2.43.0).
+   - Pendente: quiz e exercícios restantes da lição 1; depois lição 2
+     (Git and Collaboration).
+
+COMO CONVERSAR COM O BOTOR
+--------------------------
+- No VSCode (OpenCode): Shift+Tab ou Ctrl+X depois A -> escolher "botor".
+- Terminal puro:
+      cd /home/carlos/Projetos/proj_ai_engineering && opencode
+      opencode run --agent botor "inicie o tutor"   # chamada única
+      opencode mini                                  # interface minimal
+      opencode --continue                            # retomar sessão
+- ATENÇÃO: até agora o aluno falava com o agente "build", que repassava
+  ao botor em sessão filha. A conversa DIRETA ainda não foi testada.
+
+
+PROBLEMAS IDENTIFICADOS PELO ALUNO (a resolver)
+-----------------------------------------------
+1. Confusão sobre como conversar com o botor (entrada não é óbvia).
+2. Não há visão das lições dentro da etapa (falta "mapa da etapa").
+3. Evolução só por etapa — falta progresso lição a lição.
+4. Botor rígido: segue o script do curso, não se adapta ao conhecimento
+   nem ao ritmo do aluno.
+
+
+PLANO PENDENTE — FASE 2 (próxima a executar), ordem A -> B -> C -> D
+---------------------------------------------------------------------
+A) ENTRYPOINT (falar direto com o botor)
+   - opencode.json: "default_agent": "botor" (abrir o OpenCode já no botor).
+   - Comando /tutor (opencode command) que abre sessão nova com retomada.
+   - Seção "Como usar" no README (3 passos + frases que funcionam).
+
+B) MAPA DA ETAPA
+   - Novo comando: scripts/botor.sh plan
+   - Gera etapas/<etapa>/PLANO.md com a lista das lições e status
+     (✔ concluída, ▶ atual) — regenerado ao iniciar e a cada lição.
+
+C) PROGRESSO POR LIÇÃO
+   - progresso.json ganha "licoes": [{n, status}] por etapa.
+   - scripts/botor.sh next  -> próxima lição pendente.
+   - scripts/botor.sh done <n> -> marca lição concluída (exige evidência).
+   - "etapa concluida" só avança quando as lições essenciais marcadas.
+
+D) BOTOR ADAPTATIVO (ritmo próprio)
+   - Diagnóstico no início da etapa (3-5 perguntas) para pular o que o
+     aluno já sabe (o curso permite "skip ahead").
+   - Aceitar: "mais rapido", "pule o que eu ja sei", "mais exercicios",
+     "so a teoria", "explique de novo".
+   - Fluxo livre: perguntas fora de ordem -> responde e RETOMA de onde
+     parou (lição_atual), sem empurrar o script.
+   - Blocos curtos, pergunta se entendeu, avança só com confirmação.
+
+Depois de A-D: commit + push.
+
+
+PLANO MODULAR — ARQUITETURA DE LONGO PRAZO (Fases 3 a 6)
+---------------------------------------------------------
+Princípio: módulos se comunicam por CONTRATOS (JSON), nunca por código
+entrelaçado. Regra de ouro: módulo só lê/escreve data/*.json.
+
+Contrato central (espinha dorsal): data/curriculum.json
+   { "fonte": url, "titulo": "...",
+     "aulas": [ { "id", "titulo", "objetivos": [], "materiais": [],
+                  "exercicio", "quiz", "depende_de": [] } ] }
+
+Layout alvo:
+   modules/
+     curriculo/   # 1. compilador: repo GitHub -> curriculum.json
+                  #    (não conhece o botor; README + schema + compile.py)
+     botor/       # 2. tutor: consome curriculum.json + progresso.json
+                  #    (migra agents/botor.md, botor.sh, progresso.json)
+     duvidas/     # 3. dúvidas avulsas sem quebrar a aula (skill /duvidas
+                  #    ou agente próprio) — responde e retoma
+     frontend/    # 4. interface visual (site estático lendo os JSONs)
+   data/          # contratos vivos: curriculum.json, progresso.json
+
+4 módulos:
+   1. CURRICULO  — repo -> plano de aulas (LLM/script). NOVO.
+   2. BOTOR      — leciona, avalia, avança. EXISTE (migrar).
+   3. DUVIDAS    — tira dúvida pontual e retoma. NOVO.
+   4. FRONTEND   — mapa das aulas, progresso, chat. NOVO.
+
+Roadmap:
+   Fase 2 : interação + progresso por lição (acima) — FAZER PRIMEIRO,
+            antes de mover código (evita mover código quebrado).
+   Fase 3 : reestruturar em modules/ + definir curriculum.schema.json
+            (contrato primeiro -> permite módulos em paralelo).
+   Fase 4 : módulo curriculo/ v1 (só repos com estrutura de curso).
+   Fase 5 : módulo duvidas/.
+   Fase 6 : compilador GENÉRICO (qualquer repo) + frontend/.
+
+ANÁLISE FEITA (distância da ideia "repo -> aulas interativas")
+--------------------------------------------------------------
+- O botor já É um protótipo da ideia para 1 repo com estrutura didática.
+- O gap real é a GENERALIZAÇÃO: a maioria dos repos não tem phases/docs/
+  quizzes — exige um "compilador de currículo" (componente novo, Fase 6).
+- Fase 2 está a ~90% do que já existe (só polimento).
+- Para ESTE curso existe tutor nativo (npx skills add rohitg00/...);
+  o diferencial do botor = gestão de etapas com descarte + portfólio
+  público + progresso auditável.
+
+
+DECISÕES PENDENTES DO ALUNO (responder ao retomar)
+---------------------------------------------------
+1. Frontend: (a) site estático local lendo os JSONs [recomendado],
+             (b) GitHub Pages, ou (c) deixar p/ depois (terminal)?
+2. Dúvidas:  (a) skill /duvidas no OpenCode [recomendado],
+             (b) agente próprio "duvidas"?
+3. Sequência: Fase 2 primeiro [recomendado] e depois reestruturação
+   modular — ou reestruturar já e aplicar a Fase 2 dentro?
+
+
+COMANDOS ÚTEIS
+--------------
+scripts/botor.sh status|list|load <n>|advance|evidence|plan (plano B)
+python3 .curso/phases/00-setup-and-tooling/01-dev-environment/code/verify.py --route beginner
+git add -A && git commit -m "..." && git push origin main
+opencode run --agent botor "inicie o tutor"
+
+ESTADO DO GIT: main sincronizado com origin/main (último commit 126cd94).
+================================================================================
